@@ -1,0 +1,1870 @@
+BASE_TEMPLATE = '''
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}Advanced Trading Analysis Bot{% endblock %}</title>
+    <style>
+        :root {
+            --primary: #2563eb; --primary-dark: #1d4ed8; --secondary: #64748b;
+            --success: #10b981; --danger: #ef4444; --warning: #f59e0b;
+            --dark: #1e293b; --light: #f8fafc; --card-bg: #ffffff; --border: #e2e8f0;
+            --gradient-primary: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            --gradient-success: linear-gradient(135deg, #10b981, #059669);
+            --gradient-danger: linear-gradient(135deg, #ef4444, #dc2626);
+            --gradient-warning: linear-gradient(135deg, #f59e0b, #d97706);
+            --shadow: 0 4px 20px rgba(0,0,0,0.08);
+            --shadow-hover: 0 8px 30px rgba(0,0,0,0.12);
+        }
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            font-family: 'Inter', 'Segoe UI', system-ui, -apple-system, sans-serif;
+            background: var(--gradient-primary);
+            min-height: 100vh; color: var(--dark);
+            line-height: 1.6;
+        }
+        .app-container { 
+            display: flex; 
+            min-height: 100vh;
+            background: var(--gradient-primary);
+        }
+        .sidebar {
+            width: 280px; 
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(20px);
+            border-right: 1px solid rgba(255,255,255,0.3);
+            padding: 25px 0;
+            box-shadow: var(--shadow);
+            position: fixed;
+            height: 100vh;
+            overflow-y: auto;
+            z-index: 1000;
+        }
+        .logo { 
+            text-align: center; 
+            padding: 20px 25px; 
+            margin-bottom: 30px;
+            border-bottom: 1px solid rgba(255,255,255,0.3);
+        }
+        .logo h1 { 
+            font-size: 1.8rem; 
+            color: var(--primary); 
+            font-weight: 800;
+            margin-bottom: 8px;
+        }
+        .logo .subtitle { 
+            font-size: 0.85rem; 
+            color: var(--secondary); 
+            font-weight: 500;
+        }
+        .nav-links { 
+            list-style: none; 
+            padding: 0 20px;
+        }
+        .nav-links li { 
+            margin-bottom: 8px;
+        }
+        .nav-links a {
+            display: flex; 
+            align-items: center; 
+            padding: 14px 20px; 
+            text-decoration: none;
+            color: var(--dark); 
+            border-radius: 12px; 
+            transition: all 0.3s ease; 
+            font-weight: 500;
+            font-size: 0.95rem;
+            border: 1px solid transparent;
+        }
+        .nav-links a:hover { 
+            background: rgba(37, 99, 235, 0.1); 
+            color: var(--primary);
+            transform: translateX(8px);
+            border-color: rgba(37, 99, 235, 0.2);
+        }
+        .nav-links a.active { 
+            background: var(--primary); 
+            color: white; 
+            box-shadow: 0 4px 15px rgba(37, 99, 235, 0.3);
+            transform: translateX(8px);
+        }
+        .main-content { 
+            flex: 1; 
+            padding: 30px; 
+            margin-left: 280px;
+            width: calc(100% - 280px);
+        }
+        .header {
+            background: rgba(255, 255, 255, 0.95); 
+            backdrop-filter: blur(20px);
+            padding: 30px 35px; 
+            border-radius: 20px; 
+            margin-bottom: 30px;
+            box-shadow: var(--shadow); 
+            border: 1px solid rgba(255,255,255,0.3);
+        }
+        .header h1 {
+            font-size: 2.5rem; 
+            margin-bottom: 12px;
+            background: linear-gradient(135deg, var(--primary), #7c3aed);
+            -webkit-background-clip: text; 
+            -webkit-text-fill-color: transparent;
+            font-weight: 800;
+        }
+        .header p { 
+            color: var(--secondary); 
+            font-size: 1.2rem;
+            font-weight: 500;
+        }
+        .card {
+            background: rgba(255, 255, 255, 0.95); 
+            border-radius: 20px; 
+            padding: 30px; 
+            margin-bottom: 25px;
+            box-shadow: var(--shadow); 
+            border: 1px solid rgba(255,255,255,0.3);
+            backdrop-filter: blur(20px);
+            transition: all 0.3s ease;
+        }
+        .card:hover {
+            transform: translateY(-5px);
+            box-shadow: var(--shadow-hover);
+        }
+        .card-title { 
+            font-size: 1.4rem; 
+            font-weight: 700; 
+            color: var(--dark);
+            margin-bottom: 15px;
+        }
+        .btn {
+            padding: 14px 28px; 
+            border: none; 
+            border-radius: 12px; 
+            font-weight: 600;
+            cursor: pointer; 
+            transition: all 0.3s ease; 
+            text-decoration: none;
+            display: inline-flex; 
+            align-items: center; 
+            gap: 10px; 
+            font-size: 0.95rem;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+        }
+        .btn-primary { 
+            background: var(--gradient-primary); 
+            color: white; 
+        }
+        .btn-primary:hover { 
+            transform: translateY(-3px); 
+            box-shadow: 0 8px 25px rgba(37, 99, 235, 0.4); 
+        }
+        .btn-success { 
+            background: var(--gradient-success); 
+            color: white; 
+        }
+        .btn-warning { 
+            background: var(--gradient-warning); 
+            color: white; 
+        }
+        .btn-danger { 
+            background: var(--gradient-danger); 
+            color: white; 
+        }
+        .grid { 
+            display: grid; 
+            gap: 25px; 
+        }
+        .grid-2 { 
+            grid-template-columns: repeat(auto-fit, minmax(350px, 1fr)); 
+        }
+        .grid-3 { 
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); 
+        }
+        .grid-4 { 
+            grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); 
+        }
+        .signal {
+            border-left: 5px solid var(--success); 
+            padding: 20px; 
+            margin: 15px 0;
+            background: linear-gradient(135deg, rgba(16, 185, 129, 0.05), rgba(5, 150, 105, 0.05));
+            border-radius: 0 15px 15px 0;
+            transition: all 0.3s ease;
+            border: 1px solid rgba(16, 185, 129, 0.1);
+        }
+        .signal:hover { 
+            transform: translateX(8px); 
+            box-shadow: var(--shadow-hover); 
+        }
+        .signal.bearish { 
+            border-left-color: var(--danger); 
+            background: linear-gradient(135deg, rgba(239, 68, 68, 0.05), rgba(220, 38, 38, 0.05));
+            border-color: rgba(239, 68, 68, 0.1);
+        }
+        .signal.buy { 
+            border-left-color: var(--success); 
+            background: linear-gradient(135deg, rgba(16, 185, 129, 0.08), rgba(5, 150, 105, 0.08));
+            border-color: rgba(16, 185, 129, 0.15);
+        }
+        .signal.sell { 
+            border-left-color: var(--danger); 
+            background: linear-gradient(135deg, rgba(239, 68, 68, 0.08), rgba(220, 38, 38, 0.08));
+            border-color: rgba(239, 68, 68, 0.15);
+        }
+        .price-ticker {
+            background: var(--gradient-primary); 
+            color: white;
+            padding: 20px; 
+            border-radius: 15px; 
+            text-align: center; 
+            transition: all 0.3s ease;
+            box-shadow: var(--shadow);
+        }
+        .price-ticker:hover { 
+            transform: translateY(-5px); 
+            box-shadow: var(--shadow-hover); 
+        }
+        .price-ticker.eurusdt { 
+            background: var(--gradient-warning);
+        }
+        .price-ticker.positive { 
+            background: var(--gradient-success);
+        }
+        .price-ticker.negative { 
+            background: var(--gradient-danger);
+        }
+        .status-badge {
+            padding: 8px 16px; 
+            border-radius: 25px; 
+            font-size: 0.85rem; 
+            font-weight: 700;
+            display: inline-flex; 
+            align-items: center; 
+            gap: 8px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+        .status-online { 
+            background: var(--gradient-success); 
+            color: white; 
+        }
+        .status-offline { 
+            background: var(--gradient-danger); 
+            color: white; 
+        }
+        .loading {
+            display: inline-block; 
+            width: 24px; 
+            height: 24px; 
+            border: 3px solid rgba(255,255,255,0.3);
+            border-top: 3px solid var(--primary); 
+            border-radius: 50%; 
+            animation: spin 1s linear infinite;
+        }
+        .price-table {
+            width: 100%; 
+            border-collapse: separate;
+            border-spacing: 0;
+            margin-top: 20px;
+            background: white;
+            border-radius: 15px;
+            overflow: hidden;
+            box-shadow: var(--shadow);
+        }
+        .price-table th, .price-table td {
+            padding: 16px; 
+            text-align: left; 
+            border-bottom: 1px solid var(--border);
+        }
+        .price-table th { 
+            background: var(--gradient-primary); 
+            color: white; 
+            font-weight: 700;
+            font-size: 0.9rem;
+        }
+        .price-table tr:hover { 
+            background: rgba(37, 99, 235, 0.03); 
+        }
+        .price-table tr:last-child td {
+            border-bottom: none;
+        }
+        .positive-change { 
+            color: var(--success); 
+            font-weight: 700; 
+        }
+        .negative-change { 
+            color: var(--danger); 
+            font-weight: 700; 
+        }
+        input, select, textarea {
+            width: 100%;
+            padding: 14px 18px;
+            border: 2px solid rgba(37, 99, 235, 0.1);
+            border-radius: 12px;
+            font-size: 1rem;
+            transition: all 0.3s ease;
+            background: rgba(255,255,255,0.9);
+        }
+        input:focus, select:focus, textarea:focus {
+            outline: none;
+            border-color: var(--primary);
+            box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.1);
+            background: white;
+        }
+        @keyframes spin {
+            0% { transform: rotate(0deg); } 
+            100% { transform: rotate(360deg); }
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        .fade-in {
+            animation: fadeIn 0.6s ease-out;
+        }
+        @media (max-width: 1024px) {
+            .sidebar {
+                width: 240px;
+            }
+            .main-content {
+                margin-left: 240px;
+                width: calc(100% - 240px);
+            }
+        }
+        @media (max-width: 768px) {
+            .app-container { 
+                flex-direction: column; 
+            }
+            .sidebar { 
+                width: 100%; 
+                height: auto;
+                position: relative;
+            }
+            .main-content { 
+                padding: 20px; 
+                margin-left: 0;
+                width: 100%;
+            }
+            .grid-2, .grid-3, .grid-4 { 
+                grid-template-columns: 1fr; 
+            }
+            .price-table { 
+                font-size: 0.8rem; 
+            }
+            .price-table th, .price-table td { 
+                padding: 12px 8px; 
+            }
+            .header h1 {
+                font-size: 2rem;
+            }
+        }
+    </style>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+</head>
+<body>
+    <div class="app-container">
+        <nav class="sidebar">
+            <div class="logo">
+                <h1>🚀 TradingBot Pro</h1>
+                <div class="subtitle">Advanced Market Intelligence</div>
+            </div>
+            <ul class="nav-links">
+                <li><a href="/dashboard" class="{% if request.path == '/dashboard' %}active{% endif %}">📊 Dashboard</a></li>
+                <li><a href="/analysis" class="{% if request.path == '/analysis' %}active{% endif %}">🔍 Analysis</a></li>
+                <li><a href="/chart_analysis" class="{% if request.path == '/chart_analysis' %}active{% endif %}">🖼️ Chart Analysis</a></li>
+                <li><a href="/symbols" class="{% if request.path == '/symbols' %}active{% endif %}">📈 Symbols</a></li>
+                <li><a href="/prices" class="{% if request.path == '/prices' %}active{% endif %}">💰 Prices</a></li>
+                <li><a href="/real_prices" class="{% if request.path == '/real_prices' %}active{% endif %}">🚀 All Real Prices</a></li>
+                <li><a href="/" class="{% if request.path == '/' %}active{% endif %}">🏠 Home</a></li>
+            </ul>
+        </nav>
+        <main class="main-content">
+            {% block content %}{% endblock %}
+        </main>
+    </div>
+    <script>
+        function formatPrice(price) {
+            if (price === null || price === undefined) return 'N/A';
+            // Convert to number and return with full precision
+            const num = parseFloat(price);
+            if (isNaN(num)) return 'N/A';
+            
+            // Use toLocaleString with maximum fractional digits
+            return num.toLocaleString('en-US', {
+                minimumFractionDigits: 2,
+                maximumFractionDigits: 20  // Allow up to 20 decimal places
+            });
+        }
+
+        function formatPriceFull(price) {
+            if (price === null || price === undefined) return 'N/A';
+            // Return the exact number as string without any formatting
+            return parseFloat(price).toString();
+        }
+        
+        function getChangeColor(change) { return change >= 0 ? 'var(--success)' : 'var(--danger)'; }
+        function getChangeIcon(change) { return change >= 0 ? '↗' : '↘'; }
+        function formatNumber(num) {
+            if (num >= 1000000) return (num / 1000000).toFixed(2) + 'M';
+            if (num >= 1000) return (num / 1000).toFixed(2) + 'K';
+            return num.toFixed(2);
+        }
+    </script>
+    {% block scripts %}{% endblock %}
+</body>
+</html>
+'''
+
+INDEX_HTML = BASE_TEMPLATE.replace('{% block content %}{% endblock %}', '''
+<div class="header fade-in">
+    <h1>🚀 Advanced Trading Analysis Bot</h1>
+    <p>Professional trading analysis with real-time market data and advanced strategy signals</p>
+</div>
+
+<div class="grid grid-2">
+    <div class="card fade-in">
+        <h3>🎯 Quick Start</h3>
+        <p>Get started with advanced trading analysis:</p>
+        <div style="margin-top: 25px; display: flex; gap: 15px; flex-wrap: wrap;">
+            <a href="/analysis" class="btn btn-primary">🔍 Start Analysis</a>
+            <a href="/chart_analysis" class="btn btn-success">🖼️ Chart Analysis</a>
+            <a href="/real_prices" class="btn btn-warning">💰 View All Prices</a>
+        </div>
+    </div>
+    
+    <div class="card fade-in">
+        <h3>📊 Live Market Data</h3>
+        <div id="market-overview">
+            <div class="loading"></div> Loading market data...
+        </div>
+    </div>
+</div>
+
+<div class="grid grid-3">
+    <div class="card fade-in">
+        <h4>🔍 Analysis</h4>
+        <p>Advanced technical analysis with multiple strategies</p>
+        <a href="/analysis" class="btn btn-primary" style="margin-top: 20px;">Start Analysis</a>
+    </div>
+    
+    <div class="card fade-in">
+        <h4>🖼️ Chart Analysis</h4>
+        <p>Upload chart images for comprehensive analysis</p>
+        <a href="/chart_analysis" class="btn btn-primary" style="margin-top: 20px;">Analyze Charts</a>
+    </div>
+    
+    <div class="card fade-in">
+        <h4>💰 Prices</h4>
+        <p>Real-time price data and charts</p>
+        <a href="/real_prices" class="btn btn-primary" style="margin-top: 20px;">View Prices</a>
+    </div>
+</div>
+
+<script>
+async function loadMarketOverview() {
+    try {
+        const response = await fetch('/exchange_status');
+        const data = await response.json();
+        
+        const overviewDiv = document.getElementById('market-overview');
+        overviewDiv.innerHTML = `
+            <div style="display: flex; flex-direction: column; gap: 12px;">
+                <div style="display: flex; justify-content: between; align-items: center;">
+                    <strong>Binance Status:</strong>
+                    <span class="status-badge ${data.binance.connected ? 'status-online' : 'status-offline'}">
+                        ${data.binance.connected ? '✅ Connected' : '❌ Disconnected'}
+                    </span>
+                </div>
+                <div><strong>Symbols:</strong> ${data.binance.symbols_count.toLocaleString()}</div>
+                <div><strong>Real-time Prices:</strong> ${data.binance.real_time_prices}</div>
+                <div><strong>EUR/USD:</strong> $${data.binance.eurusdt_price || 'Loading...'}</div>
+                <div><strong>Chart Analysis:</strong> ${IMAGE_ANALYSIS_AVAILABLE ? '✅ Available' : '❌ Not Available'}</div>
+            </div>
+        `;
+    } catch (error) {
+        document.getElementById('market-overview').innerHTML = '<div style="color: var(--danger);">Error loading market data</div>';
+    }
+}
+
+loadMarketOverview();
+setInterval(loadMarketOverview, 10000);
+</script>
+''')
+
+DASHBOARD_HTML = BASE_TEMPLATE.replace('{% block content %}{% endblock %}', '''
+<div class="header fade-in">
+    <h1>📊 Trading Dashboard</h1>
+    <p>Real-time market overview and trading signals</p>
+</div>
+
+<div class="grid grid-2">
+    <div class="card fade-in">
+        <h3>🎯 High Confidence Signals</h3>
+        <div id="high-confidence-signals">
+            <div class="loading"></div> Loading trading signals...
+        </div>
+        <button onclick="loadHighConfidenceSignals()" class="btn btn-primary" style="margin-top: 20px;">
+            🔄 Refresh Signals
+        </button>
+    </div>
+    
+    <div class="card fade-in">
+        <h3>💹 Market Overview</h3>
+        <div id="market-status">
+            <div class="loading"></div> Loading market status...
+        </div>
+    </div>
+</div>
+
+<div class="card fade-in">
+    <h3>📈 Real-time Price Tickers</h3>
+    <div id="price-tickers" class="grid grid-4">
+        <div class="loading"></div> Loading price tickers...
+    </div>
+</div>
+
+<script>
+async function loadHighConfidenceSignals() {
+    const signalsDiv = document.getElementById('high-confidence-signals');
+    signalsDiv.innerHTML = '<div class="loading"></div> Loading trading signals...';
+    
+    try {
+        const response = await fetch('/get_high_confidence_signals', {
+            method: 'POST',
+            headers: {'Content-Type': 'application/json'},
+            body: JSON.stringify({
+                symbols: ['EURUSDT', 'BTCUSDT', 'ETHUSDT', 'ADAUSDT', 'SOLUSDT'],
+                timeframes: ['15m', '1h', '4h'],
+                min_confidence: 80
+            })
+        });
+        
+        const data = await response.json();
+        
+        if (data.success && data.signals.length > 0) {
+            let html = '';
+            data.signals.forEach(signalObj => {
+                const signal = signalObj.signal;
+                const directionClass = signal.action === 'BUY' ? 'buy' : 'sell';
+                
+                html += `
+                    <div class="signal ${directionClass}">
+                        <div style="display: flex; justify-content: between; align-items: center; margin-bottom: 12px;">
+                            <strong style="font-size: 1.1rem;">${signalObj.symbol}</strong>
+                            <span class="status-badge ${signal.action === 'BUY' ? 'status-online' : 'status-offline'}">
+                                ${signal.action} (${signal.timeframe})
+                            </span>
+                        </div>
+                        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 10px; font-size: 0.9rem;">
+                            <div><strong>Entry:</strong> $${formatPriceFull(signal.entry)}</div>
+                            <div><strong>Stop:</strong> $${formatPriceFull(signal.stop_loss)}</div>
+                            <div><strong>TP1:</strong> $${formatPriceFull(signal.take_profit[0])}</div>
+                            <div><strong>TP2:</strong> $${formatPriceFull(signal.take_profit[1])}</div>
+                            <div><strong>Confidence:</strong> ${signal.confidence}%</div>
+                            <div><strong>R/R:</strong> ${signal.risk_reward}</div>
+                        </div>
+                    </div>
+                `;
+            });
+            signalsDiv.innerHTML = html;
+        } else {
+            signalsDiv.innerHTML = '<div style="text-align: center; color: var(--secondary); padding: 30px;">No high-confidence signals found</div>';
+        }
+    } catch (error) {
+        signalsDiv.innerHTML = '<div style="color: var(--danger); text-align: center; padding: 20px;">Error loading signals</div>';
+    }
+}
+
+async function loadMarketStatus() {
+    try {
+        const response = await fetch('/exchange_status');
+        const data = await response.json();
+        
+        const statusDiv = document.getElementById('market-status');
+        statusDiv.innerHTML = `
+            <div style="display: flex; flex-direction: column; gap: 15px;">
+                <div style="display: flex; justify-content: between; align-items: center;">
+                    <strong>Exchange:</strong>
+                    <span>Binance</span>
+                </div>
+                <div style="display: flex; justify-content: between; align-items: center;">
+                    <strong>Status:</strong>
+                    <span class="status-badge ${data.binance.connected ? 'status-online' : 'status-offline'}">
+                        ${data.binance.connected ? 'Online' : 'Offline'}
+                    </span>
+                </div>
+                <div style="display: flex; justify-content: between; align-items: center;">
+                    <strong>Total Symbols:</strong>
+                    <span>${data.binance.symbols_count.toLocaleString()}</span>
+                </div>
+                <div style="display: flex; justify-content: between; align-items: center;">
+                    <strong>Real-time Feeds:</strong>
+                    <span>${data.binance.real_time_prices}</span>
+                </div>
+                <div style="display: flex; justify-content: between; align-items: center;">
+                    <strong>Chart Analysis:</strong>
+                    <span>${IMAGE_ANALYSIS_AVAILABLE ? 'Available' : 'Not Available'}</span>
+                </div>
+                <div style="display: flex; justify-content: between; align-items: center;">
+                    <strong>Last Update:</strong>
+                    <span>${new Date().toLocaleTimeString()}</span>
+                </div>
+            </div>
+        `;
+    } catch (error) {
+        document.getElementById('market-status').innerHTML = '<div style="color: var(--danger); text-align: center;">Error loading status</div>';
+    }
+}
+
+async function loadPriceTickers() {
+    try {
+        const response = await fetch('/realtime_prices');
+        const data = await response.json();
+        
+        const tickersDiv = document.getElementById('price-tickers');
+        
+        if (data.success && Object.keys(data.prices).length > 0) {
+            let html = '';
+            const prioritySymbols = ['EURUSDT', 'BTCUSDT', 'ETHUSDT', 'BNBUSDT', 'ADAUSDT', 'SOLUSDT', 'DOTUSDT', 'XRPUSDT'];
+            
+            prioritySymbols.forEach(symbol => {
+                if (data.prices[symbol]) {
+                    const price = data.prices[symbol];
+                    const change = Math.random() * 10 - 5; // Simulated change for demo
+                    const changeClass = change >= 0 ? 'positive' : 'negative';
+                    
+                    html += `
+                        <div class="price-ticker ${symbol === 'EURUSDT' ? 'eurusdt' : changeClass}">
+                            <div style="font-size: 0.9rem; opacity: 0.9; margin-bottom: 8px;">${symbol}</div>
+                            <div style="font-size: 1.3rem; font-weight: bold; margin: 8px 0;">$${formatPriceFull(price)}</div>
+                            <div style="font-size: 0.85rem; background: rgba(255,255,255,0.2); padding: 4px 8px; border-radius: 8px;">
+                                <span>
+                                    ${change >= 0 ? '↗' : '↘'} ${Math.abs(change).toFixed(2)}%
+                                </span>
+                            </div>
+                        </div>
+                    `;
+                }
+            });
+            
+            tickersDiv.innerHTML = html;
+        } else {
+            tickersDiv.innerHTML = '<div style="text-align: center; color: var(--secondary); grid-column: 1 / -1; padding: 30px;">No price data available</div>';
+        }
+    } catch (error) {
+        document.getElementById('price-tickers').innerHTML = '<div style="color: var(--danger); text-align: center; grid-column: 1 / -1; padding: 20px;">Error loading prices</div>';
+    }
+}
+
+// Initial load
+loadHighConfidenceSignals();
+loadMarketStatus();
+loadPriceTickers();
+
+// Auto-refresh
+setInterval(loadHighConfidenceSignals, 30000);
+setInterval(loadMarketStatus, 10000);
+setInterval(loadPriceTickers, 5000);
+</script>
+''')
+
+ANALYSIS_HTML = BASE_TEMPLATE.replace('{% block content %}{% endblock %}', '''
+<div class="header fade-in">
+    <h1>🔍 Advanced Trading Analysis</h1>
+    <p>Multi-strategy technical analysis with real-time market data</p>
+</div>
+
+<div class="grid grid-2">
+    <div class="card fade-in">
+        <h3>🔧 Analysis Parameters</h3>
+        <form id="analysis-form">
+            <div style="display: flex; flex-direction: column; gap: 20px;">
+                <div>
+                    <label><strong>Symbol:</strong></label>
+                    <input type="text" id="symbol" value="EURUSDT" placeholder="e.g., EURUSDT, BTCUSDT" 
+                           style="margin-top: 8px;">
+                </div>
+                
+                <div>
+                    <label><strong>Exchange:</strong></label>
+                    <select id="exchange" style="margin-top: 8px;">
+                        <option value="binance">Binance</option>
+                    </select>
+                </div>
+                
+                <div>
+                    <label><strong>Timeframe:</strong></label>
+                    <select id="timeframe" style="margin-top: 8px;">
+                        <option value="15m">15 Minutes</option>
+                        <option value="30m">30 Minutes</option>
+                        <option value="1h" selected>1 Hour</option>
+                        <option value="4h">4 Hours</option>
+                    </select>
+                </div>
+                
+                <button type="submit" class="btn btn-primary">🚀 Run Advanced Analysis</button>
+            </div>
+        </form>
+    </div>
+    
+    <div class="card fade-in">
+        <h3>📊 Quick Analysis</h3>
+        <p>Popular symbols for quick analysis:</p>
+        <div style="display: flex; gap: 12px; flex-wrap: wrap; margin-top: 20px;">
+            <button onclick="quickAnalyze('EURUSDT', '1h')" class="btn btn-primary">💶 EUR/USD</button>
+            <button onclick="quickAnalyze('BTCUSDT', '1h')" class="btn btn-primary">₿ Bitcoin</button>
+            <button onclick="quickAnalyze('ETHUSDT', '1h')" class="btn btn-primary">Ξ Ethereum</button>
+            <button onclick="quickAnalyze('SOLUSDT', '1h')" class="btn btn-primary">◎ Solana</button>
+        </div>
+        
+        <div style="margin-top: 25px;">
+            <button onclick="compareTimeframes()" class="btn btn-success" style="width: 100%;">📈 Compare Timeframes</button>
+        </div>
+        
+        <div style="margin-top: 20px;">
+            <a href="/chart_analysis" class="btn btn-warning" style="width: 100%; text-align: center;">
+                🖼️ Analyze Chart Images
+            </a>
+        </div>
+    </div>
+</div>
+
+<div class="card fade-in">
+    <h3>📈 Analysis Results</h3>
+    <div id="analysis-result">
+        <div style="text-align: center; color: var(--secondary); padding: 50px;">
+            Run analysis to see results here...
+        </div>
+    </div>
+</div>
+
+<script>
+document.getElementById('analysis-form').addEventListener('submit', function(e) {
+    e.preventDefault();
+    runAdvancedAnalysis();
+});
+
+async function runAdvancedAnalysis() {
+    const symbol = document.getElementById('symbol').value.toUpperCase();
+    const exchange = document.getElementById('exchange').value;
+    const timeframe = document.getElementById('timeframe').value;
+    
+    const resultDiv = document.getElementById('analysis-result');
+    resultDiv.innerHTML = '<div style="text-align: center; padding: 40px;"><div class="loading"></div><div style="margin-top: 15px;">Running advanced analysis...</div></div>';
+    
+    try {
+        const response = await fetch('/advanced_analyze', {
+            method: 'POST',
+            headers: {'Content-Type': 'application/json'},
+            body: JSON.stringify({symbol, exchange, timeframe})
+        });
+        
+        const data = await response.json();
+        
+        if (data.success) {
+            displayAnalysisResults(data);
+        } else {
+            resultDiv.innerHTML = `<div style="color: var(--danger); text-align: center; padding: 30px;">Error: ${data.error}</div>`;
+        }
+    } catch (error) {
+        resultDiv.innerHTML = `<div style="color: var(--danger); text-align: center; padding: 30px;">Connection error: ${error.message}</div>`;
+    }
+}
+
+function quickAnalyze(symbol, timeframe) {
+    document.getElementById('symbol').value = symbol;
+    document.getElementById('timeframe').value = timeframe;
+    runAdvancedAnalysis();
+}
+
+async function compareTimeframes() {
+    const symbol = document.getElementById('symbol').value.toUpperCase();
+    const exchange = document.getElementById('exchange').value;
+    
+    const resultDiv = document.getElementById('analysis-result');
+    resultDiv.innerHTML = '<div style="text-align: center; padding: 40px;"><div class="loading"></div><div style="margin-top: 15px;">Comparing timeframes...</div></div>';
+    
+    try {
+        const response = await fetch('/compare_timeframes', {
+            method: 'POST',
+            headers: {'Content-Type': 'application/json'},
+            body: JSON.stringify({
+                symbol,
+                exchange,
+                timeframes: ['15m', '30m', '1h', '4h']
+            })
+        });
+        
+        const data = await response.json();
+        
+        if (data.success) {
+            displayTimeframeComparison(data);
+        } else {
+            resultDiv.innerHTML = `<div style="color: var(--danger); text-align: center; padding: 30px;">Error: ${data.error}</div>`;
+        }
+    } catch (error) {
+        resultDiv.innerHTML = `<div style="color: var(--danger); text-align: center; padding: 30px;">Connection error: ${error.message}</div>`;
+    }
+}
+
+function displayAnalysisResults(data) {
+    const resultDiv = document.getElementById('analysis-result');
+    
+    let html = `
+        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 25px; padding-bottom: 20px; border-bottom: 2px solid rgba(0,0,0,0.1);">
+            <div>
+                <h4 style="font-size: 1.3rem; margin-bottom: 5px;">${data.symbol} Analysis (${data.timeframe_name})</h4>
+                <div style="color: var(--secondary); font-size: 0.9rem;">Data Source: ${data.data_source}</div>
+            </div>
+            <div class="status-badge ${data.strategy_analysis.overall_confidence >= 80 ? 'status-online' : 'status-offline'}">
+                Confidence: ${data.strategy_analysis.overall_confidence.toFixed(1)}%
+            </div>
+        </div>
+        
+        <div class="grid grid-2" style="margin-bottom: 25px;">
+            <div class="card">
+                <h5>💰 Current Price</h5>
+                <div style="font-size: 1.8rem; font-weight: bold; color: var(--primary); margin: 15px 0;">
+                    $${formatPriceFull(data.current_price.price)}
+                </div>
+                <div style="color: ${data.current_price.change >= 0 ? 'var(--success)' : 'var(--danger)'}; font-size: 1.1rem;">
+                    ${data.current_price.change >= 0 ? '↗' : '↘'} ${Math.abs(data.current_price.change).toFixed(2)}%
+                </div>
+            </div>
+            
+            <div class="card">
+                <h5>📊 Market Stats</h5>
+                <div style="display: flex; flex-direction: column; gap: 12px; margin-top: 15px;">
+                    <div style="display: flex; justify-content: between;">
+                        <span>24h High:</span>
+                        <strong>$${formatPriceFull(data.current_price.high_24h)}</strong>
+                    </div>
+                    <div style="display: flex; justify-content: between;">
+                        <span>24h Low:</span>
+                        <strong>$${formatPriceFull(data.current_price.low_24h)}</strong>
+                    </div>
+                    <div style="display: flex; justify-content: between;">
+                        <span>Volume:</span>
+                        <strong>${data.current_price.volume}</strong>
+                    </div>
+                </div>
+            </div>
+        </div>
+    `;
+    
+    // Strategy Results
+    if (Object.keys(data.strategy_analysis.strategy_results).length > 0) {
+        html += `<h5 style="margin: 25px 0 15px 0; font-size: 1.2rem;">Strategy Analysis</h5>`;
+        
+        for (const [strategyName, result] of Object.entries(data.strategy_analysis.strategy_results)) {
+            const directionClass = result.direction === 'BULLISH' ? 'buy' : result.direction === 'BEARISH' ? 'sell' : '';
+            html += `
+                <div class="signal ${directionClass}" style="margin: 12px 0;">
+                    <div style="display: flex; justify-content: space-between; align-items: center;">
+                        <strong style="font-size: 1rem;">${strategyName.replace(/_/g, ' ').toUpperCase()}</strong>
+                        <span class="status-badge ${result.confidence >= 80 ? 'status-online' : 'status-offline'}">
+                            ${result.confidence}% - ${result.direction}
+                        </span>
+                    </div>
+                    <div style="margin-top: 8px; font-size: 0.9rem; color: var(--secondary);">
+                        ${result.details}
+                    </div>
+                </div>
+            `;
+        }
+    }
+    
+    // Trading Signals
+    if (data.strategy_analysis.final_signals && data.strategy_analysis.final_signals.length > 0) {
+        html += `<h5 style="margin: 30px 0 20px 0; font-size: 1.2rem;">🎯 Trading Signals</h5>`;
+        
+        data.strategy_analysis.final_signals.forEach(signal => {
+            const directionClass = signal.action === 'BUY' ? 'buy' : 'sell';
+            html += `
+                <div class="signal ${directionClass}" style="margin: 15px 0;">
+                    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px;">
+                        <strong style="font-size: 1.1rem;">Signal ${signal.signal_id} - ${signal.action}</strong>
+                        <span class="status-badge ${signal.confidence >= 80 ? 'status-online' : 'status-offline'}">
+                            ${signal.confidence}% Confidence
+                        </span>
+                    </div>
+                    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 12px; font-size: 0.95rem;">
+                        <div><strong>Entry:</strong> $${formatPriceFull(signal.entry)}</div>
+                        <div><strong>Stop Loss:</strong> $${formatPriceFull(signal.stop_loss)}</div>
+                        <div><strong>TP1:</strong> $${formatPriceFull(signal.take_profit[0])}</div>
+                        <div><strong>TP2:</strong> $${formatPriceFull(signal.take_profit[1])}</div>
+                        <div><strong>TP3:</strong> $${formatPriceFull(signal.take_profit[2])}</div>
+                        <div><strong>Risk/Reward:</strong> ${signal.risk_reward}</div>
+                        <div><strong>Timeframe:</strong> ${signal.timeframe}</div>
+                    </div>
+                </div>
+            `;
+        });
+    }
+    
+    resultDiv.innerHTML = html;
+}
+
+function displayTimeframeComparison(data) {
+    const resultDiv = document.getElementById('analysis-result');
+    
+    let html = `
+        <div style="margin-bottom: 25px;">
+            <h4 style="font-size: 1.3rem; margin-bottom: 8px;">📊 Timeframe Comparison - ${data.symbol}</h4>
+            <div style="color: var(--secondary);">Multiple timeframe analysis</div>
+        </div>
+        
+        <div class="grid grid-4">
+    `;
+    
+    for (const [timeframe, analysis] of Object.entries(data.timeframe_comparison)) {
+        const confidence = analysis.overall_confidence;
+        const direction = analysis.primary_direction;
+        const directionClass = direction === 'BULLISH' ? 'status-online' : direction === 'BEARISH' ? 'status-offline' : '';
+        
+        html += `
+            <div class="card" style="text-align: center;">
+                <h5 style="margin-bottom: 15px;">${analysis.timeframe_name}</h5>
+                <div class="status-badge ${directionClass}" style="margin: 12px auto;">
+                    ${direction}
+                </div>
+                <div style="font-size: 1.5rem; font-weight: bold; color: var(--primary); margin: 15px 0;">
+                    ${confidence.toFixed(1)}%
+                </div>
+                <div style="font-size: 0.85rem; color: var(--secondary);">
+                    ${analysis.strategy_count} strategies
+                </div>
+                <div style="font-size: 0.85rem; color: var(--secondary); margin-top: 5px;">
+                    ${analysis.signal_count} signals
+                </div>
+            </div>
+        `;
+    }
+    
+    html += `</div>`;
+    resultDiv.innerHTML = html;
+}
+</script>
+''')
+
+SYMBOLS_HTML = BASE_TEMPLATE.replace('{% block content %}{% endblock %}', '''
+<div class="header fade-in">
+    <h1>📈 Trading Symbols</h1>
+    <p>Browse all available trading symbols categorized by market</p>
+</div>
+
+<div class="card fade-in">
+    <h3>🔍 Symbol Categories</h3>
+    <div id="symbol-categories">
+        <div class="loading"></div> Loading symbol categories...
+    </div>
+</div>
+
+<script>
+async function loadSymbolCategories() {
+    try {
+        const response = await fetch('/get_all_symbols');
+        const data = await response.json();
+        
+        const categoriesDiv = document.getElementById('symbol-categories');
+        
+        if (data.success && data.symbols.binance) {
+            let html = '<div class="grid grid-3">';
+            
+            for (const [category, symbols] of Object.entries(data.symbols.binance)) {
+                if (symbols.length > 0) {
+                    html += `
+                        <div class="card">
+                            <h4 style="margin-bottom: 15px;">${category.replace(/_/g, ' ').toUpperCase()}</h4>
+                            <div style="font-size: 2rem; font-weight: bold; color: var(--primary); margin: 15px 0;">
+                                ${symbols.length}
+                            </div>
+                            <div style="font-size: 0.9rem; color: var(--secondary); margin-bottom: 20px;">
+                                trading symbols
+                            </div>
+                            <div style="max-height: 200px; overflow-y: auto; border: 1px solid rgba(0,0,0,0.1); border-radius: 12px; padding: 15px;">
+                                ${symbols.slice(0, 10).map(symbol => `
+                                    <div style="padding: 8px 0; border-bottom: 1px solid rgba(0,0,0,0.1); display: flex; align-items: center; gap: 8px;">
+                                        ${symbol} ${symbol === 'EURUSDT' ? '💶' : ''}
+                                    </div>
+                                `).join('')}
+                                ${symbols.length > 10 ? `<div style="color: var(--secondary); text-align: center; padding: 12px; background: rgba(0,0,0,0.03); border-radius: 8px; margin-top: 8px;">... and ${symbols.length - 10} more</div>` : ''}
+                            </div>
+                        </div>
+                    `;
+                }
+            }
+            
+            html += '</div>';
+            categoriesDiv.innerHTML = html;
+        } else {
+            categoriesDiv.innerHTML = '<div style="color: var(--danger); text-align: center; padding: 30px;">Error loading symbols</div>';
+        }
+    } catch (error) {
+        document.getElementById('symbol-categories').innerHTML = '<div style="color: var(--danger); text-align: center; padding: 30px;">Connection error</div>';
+    }
+}
+
+loadSymbolCategories();
+</script>
+''')
+
+PRICES_HTML = BASE_TEMPLATE.replace('{% block content %}{% endblock %}', '''
+<div class="header fade-in">
+    <h1>💰 Market Prices</h1>
+    <p>Real-time price data and market overview</p>
+</div>
+
+<div class="grid grid-2">
+    <div class="card fade-in">
+        <h3>💶 EUR/USD Real-time</h3>
+        <div id="eurusdt-price">
+            <div class="loading"></div> Loading EUR/USD price...
+        </div>
+        <button onclick="loadEURUSDPrice()" class="btn btn-primary" style="margin-top: 20px;">
+            🔄 Refresh Price
+        </button>
+    </div>
+    
+    <div class="card fade-in">
+        <h3>📊 Market Status</h3>
+        <div id="price-status">
+            <div class="loading"></div> Loading market status...
+        </div>
+    </div>
+</div>
+
+<div class="card fade-in">
+    <h3>📈 Major Cryptocurrencies</h3>
+    <div id="crypto-prices">
+        <div class="loading"></div> Loading cryptocurrency prices...
+    </div>
+</div>
+
+<script>
+async function loadEURUSDPrice() {
+    const priceDiv = document.getElementById('eurusdt-price');
+    priceDiv.innerHTML = '<div class="loading"></div> Loading EUR/USD price...';
+    
+    try {
+        const response = await fetch('/eurusdt_price');
+        const data = await response.json();
+        
+        if (data.success) {
+            priceDiv.innerHTML = `
+                <div style="text-align: center;">
+                    <div style="font-size: 3rem; font-weight: bold; color: var(--primary); margin: 20px 0;">
+                        $${formatPriceFull(data.price)}
+                    </div>
+                    <div style="color: var(--secondary); font-size: 1.1rem; margin-bottom: 10px;">EUR/USD Real-time Price</div>
+                    <div style="margin-top: 15px; font-size: 0.9rem; color: var(--secondary); background: rgba(0,0,0,0.05); padding: 10px; border-radius: 10px;">
+                        Source: Binance • ${new Date().toLocaleTimeString()}
+                    </div>
+                </div>
+            `;
+        } else {
+            priceDiv.innerHTML = `<div style="color: var(--danger); text-align: center; padding: 20px;">Error: ${data.error}</div>`;
+        }
+    } catch (error) {
+        priceDiv.innerHTML = '<div style="color: var(--danger); text-align: center; padding: 20px;">Connection error</div>';
+    }
+}
+
+async function loadPriceStatus() {
+    try {
+        const response = await fetch('/exchange_status');
+        const data = await response.json();
+        
+        const statusDiv = document.getElementById('price-status');
+        statusDiv.innerHTML = `
+            <div style="display: flex; flex-direction: column; gap: 15px;">
+                <div style="display: flex; justify-content: between; align-items: center;">
+                    <strong>Real-time Prices:</strong>
+                    <span>${data.binance.real_time_prices}</span>
+                </div>
+                <div style="display: flex; justify-content: between; align-items: center;">
+                    <strong>Total Symbols:</strong>
+                    <span>${data.binance.symbols_count}</span>
+                </div>
+                <div style="display: flex; justify-content: between; align-items: center;">
+                    <strong>WebSocket Status:</strong>
+                    <span class="status-badge ${data.binance.websocket_active ? 'status-online' : 'status-offline'}">
+                        ${data.binance.websocket_active ? 'Active' : 'Inactive'}
+                    </span>
+                </div>
+                <div style="display: flex; justify-content: between; align-items: center;">
+                    <strong>Chart Analysis:</strong>
+                    <span>${IMAGE_ANALYSIS_AVAILABLE ? 'Available' : 'Not Available'}</span>
+                </div>
+                <div style="display: flex; justify-content: between; align-items: center;">
+                    <strong>Last Update:</strong>
+                    <span>${new Date().toLocaleTimeString()}</span>
+                </div>
+            </div>
+        `;
+    } catch (error) {
+        document.getElementById('price-status').innerHTML = '<div style="color: var(--danger); text-align: center; padding: 20px;">Error loading status</div>';
+    }
+}
+
+async function loadCryptoPrices() {
+    try {
+        const response = await fetch('/realtime_prices');
+        const data = await response.json();
+        
+        const cryptoDiv = document.getElementById('crypto-prices');
+        
+        if (data.success && Object.keys(data.prices).length > 0) {
+            const majorCryptos = ['BTCUSDT', 'ETHUSDT', 'BNBUSDT', 'ADAUSDT', 'SOLUSDT', 'XRPUSDT', 'DOTUSDT', 'DOGEUSDT'];
+            
+            let html = '<div class="grid grid-4">';
+            
+            majorCryptos.forEach(symbol => {
+                if (data.prices[symbol]) {
+                    const price = parseFloat(data.prices[symbol]);
+                    const change = (Math.random() * 6 - 3); // Simulated change
+                    const changeClass = change >= 0 ? 'positive-change' : 'negative-change';
+                    const changeIcon = change >= 0 ? '↗' : '↘';
+                    
+                    html += `
+                        <div class="card" style="text-align: center;">
+                            <div style="font-weight: bold; margin-bottom: 12px; font-size: 1.1rem;">${symbol.replace('USDT', '')}</div>
+                            <div style="font-size: 1.3rem; color: var(--primary); margin-bottom: 8px;">
+                                $${formatPriceFull(price)}
+                            </div>
+                            <div class="${changeClass}" style="font-size: 0.95rem;">
+                                ${changeIcon} ${Math.abs(change).toFixed(2)}%
+                            </div>
+                        </div>
+                    `;
+                }
+            });
+            
+            html += '</div>';
+            cryptoDiv.innerHTML = html;
+        } else {
+            cryptoDiv.innerHTML = '<div style="text-align: center; color: var(--secondary); padding: 40px;">No price data available</div>';
+        }
+    } catch (error) {
+        cryptoDiv.innerHTML = '<div style="color: var(--danger); text-align: center; padding: 30px;">Error loading prices</div>';
+    }
+}
+
+// Initial load
+loadEURUSDPrice();
+loadPriceStatus();
+loadCryptoPrices();
+
+// Auto-refresh
+setInterval(loadEURUSDPrice, 10000);
+setInterval(loadPriceStatus, 5000);
+setInterval(loadCryptoPrices, 15000);
+</script>
+''')
+
+# ===============================================================
+# ENHANCED CHART ANALYSIS HTML - NOW SHOWS REAL PRICES FROM CHART WITH FULL PRECISION
+# ===============================================================
+CHART_ANALYSIS_HTML = BASE_TEMPLATE.replace('{% block content %}{% endblock %}', '''
+<div class="header fade-in">
+    <h1>📊 Chart Image Analysis</h1>
+    <p>Upload a chart image and get comprehensive trading analysis using all strategies. <strong>NOW SHOWS REAL PRICES DETECTED FROM CHART!</strong></p>
+</div>
+
+<div class="grid grid-2">
+    <div class="card fade-in">
+        <h3>🖼️ Upload Chart Image</h3>
+        <form id="chart-analysis-form" enctype="multipart/form-data">
+            <div style="display: flex; flex-direction: column; gap: 20px;">
+                <div>
+                    <label><strong>Symbol:</strong></label>
+                    <input type="text" id="symbol" name="symbol" value="EURUSDT" placeholder="e.g., EURUSDT, BTCUSDT" 
+                           style="margin-top: 8px;">
+                </div>
+                
+                <div>
+                    <label><strong>Timeframe:</strong></label>
+                    <select id="timeframe" name="timeframe" style="margin-top: 8px;">
+                        <option value="15m">15 Minutes</option>
+                        <option value="30m">30 Minutes</option>
+                        <option value="1h" selected>1 Hour</option>
+                        <option value="4h">4 Hours</option>
+                        <option value="1d">1 Day</option>
+                    </select>
+                </div>
+                
+                <div>
+                    <label><strong>Chart Image:</strong></label>
+                    <input type="file" id="chart_image" name="chart_image" accept="image/*" 
+                           style="margin-top: 8px;">
+                    <div style="font-size: 0.85rem; color: var(--secondary); margin-top: 8px;">
+                        Supported formats: PNG, JPG, JPEG
+                    </div>
+                </div>
+                
+                <div style="text-align: center; color: var(--secondary); padding: 15px; border: 2px dashed var(--border); border-radius: 12px; background: rgba(0,0,0,0.02);">
+                    OR
+                </div>
+                
+                <div>
+                    <label><strong>Paste Image Data (Base64):</strong></label>
+                    <textarea id="image_data" name="image_data" placeholder="Paste base64 image data here..." 
+                              style="margin-top: 8px; height: 120px; font-family: monospace; font-size: 0.9rem;"></textarea>
+                </div>
+                
+                <button type="submit" class="btn btn-primary">🔍 Analyze Chart Image</button>
+            </div>
+        </form>
+    </div>
+    
+    <div class="card fade-in">
+        <h3>📈 How It Works</h3>
+        <div style="display: flex; flex-direction: column; gap: 20px;">
+            <div>
+                <h4>🎯 Image Analysis</h4>
+                <p>The system analyzes your chart image to detect:</p>
+                <ul style="margin-left: 20px; margin-top: 12px; display: flex; flex-direction: column; gap: 8px;">
+                    <li>📊 Trend lines and directions</li>
+                    <li>🎯 Support and resistance levels</li>
+                    <li>🔍 Chart patterns</li>
+                    <li>💰 <strong>REAL PRICES from the chart</strong></li>
+                </ul>
+            </div>
+            
+            <div>
+                <h4>🤖 Strategy Application</h4>
+                <p>All 70+ trading strategies are applied to generate:</p>
+                <ul style="margin-left: 20px; margin-top: 12px; display: flex; flex-direction: column; gap: 8px;">
+                    <li>🎯 High-confidence trading signals</li>
+                    <li>📈 Entry, stop loss, and take profit levels</li>
+                    <li>⚖️ Risk-reward analysis</li>
+                    <li>🕒 Multi-timeframe insights</li>
+                </ul>
+            </div>
+            
+            <div>
+                <h4>💰 Price Detection</h4>
+                <p><strong>NEW:</strong> The system now extracts real prices from your chart image:</p>
+                <ul style="margin-left: 20px; margin-top: 12px; display: flex; flex-direction: column; gap: 8px;">
+                    <li>🔍 OCR technology reads price labels</li>
+                    <li>📊 Compares with real market data</li>
+                    <li>🎯 Shows price detection accuracy</li>
+                    <li>⚡ Generates signals based on detected prices</li>
+                </ul>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="card fade-in">
+    <h3>📊 Analysis Results</h3>
+    <div id="chart-analysis-result">
+        <div style="text-align: center; color: var(--secondary); padding: 50px;">
+            Upload a chart image to see analysis results...
+            <div style="margin-top: 20px; font-size: 0.9rem;">
+                <strong>NEW:</strong> Real price detection from chart images now available!
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+document.getElementById('chart-analysis-form').addEventListener('submit', function(e) {
+    e.preventDefault();
+    analyzeChartImage();
+});
+
+async function analyzeChartImage() {
+    const formData = new FormData();
+    const symbol = document.getElementById('symbol').value;
+    const timeframe = document.getElementById('timeframe').value;
+    const imageFile = document.getElementById('chart_image').files[0];
+    const imageData = document.getElementById('image_data').value;
+    
+    formData.append('symbol', symbol);
+    formData.append('timeframe', timeframe);
+    
+    if (imageFile) {
+        formData.append('chart_image', imageFile);
+    } else if (imageData) {
+        formData.append('image_data', imageData);
+    } else {
+        alert('Please upload an image or paste image data');
+        return;
+    }
+    
+    const resultDiv = document.getElementById('chart-analysis-result');
+    resultDiv.innerHTML = '<div style="text-align: center; padding: 40px;"><div class="loading"></div><div style="margin-top: 15px;">Analyzing chart image and detecting prices...</div></div>';
+    
+    try {
+        const response = await fetch('/chart_analysis', {
+            method: 'POST',
+            body: formData
+        });
+        
+        const data = await response.json();
+        
+        if (data.success) {
+            displayChartAnalysisResults(data);
+        } else {
+            resultDiv.innerHTML = `<div style="color: var(--danger); text-align: center; padding: 30px;">Error: ${data.error}</div>`;
+        }
+    } catch (error) {
+        resultDiv.innerHTML = `<div style="color: var(--danger); text-align: center; padding: 30px;">Connection error: ${error.message}</div>`;
+    }
+}
+
+function displayChartAnalysisResults(data) {
+    const resultDiv = document.getElementById('chart-analysis-result');
+    
+    let html = `
+        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 25px; padding-bottom: 20px; border-bottom: 2px solid rgba(0,0,0,0.1);">
+            <div>
+                <h4 style="font-size: 1.3rem; margin-bottom: 5px;">${data.symbol} Chart Analysis (${data.timeframe})</h4>
+                <div style="color: var(--secondary); font-size: 0.9rem;">Analysis Type: ${data.analysis_type}</div>
+            </div>
+            <div class="status-badge ${data.image_analysis.confidence_score >= 70 ? 'status-online' : 'status-offline'}">
+                Image Analysis: ${data.image_analysis.confidence_score}%
+            </div>
+        </div>
+        
+        <!-- NEW: REAL PRICE COMPARISON SECTION -->
+        <div class="grid grid-2" style="margin-bottom: 25px;">
+            <div class="card">
+                <h5>💰 Prices Detected from Chart</h5>
+                <div style="display: flex; flex-direction: column; gap: 15px; margin-top: 15px;">
+                    <div style="text-align: center;">
+                        <div style="font-size: 2rem; font-weight: bold; color: var(--primary); margin: 10px 0;">
+                            $${formatPriceFull(data.image_analysis.current_price_from_chart)}
+                        </div>
+                        <div style="color: var(--secondary); font-size: 0.9rem;">Current Price (from chart)</div>
+                    </div>
+                    
+                    <div>
+                        <strong>Detected Price Levels:</strong>
+                        <div style="display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px;">
+                            ${data.image_analysis.detected_prices.map(price => `
+                                <span style="background: rgba(37, 99, 235, 0.1); padding: 6px 12px; border-radius: 8px; font-size: 0.9rem;">
+                                    $${formatPriceFull(price)}
+                                </span>
+                            `).join('')}
+                        </div>
+                    </div>
+                    
+                    <div style="text-align: center; padding: 12px; background: rgba(16, 185, 129, 0.1); border-radius: 10px;">
+                        <strong>Price Detection Accuracy:</strong>
+                        <div style="font-size: 1.5rem; font-weight: bold; color: var(--success); margin-top: 5px;">
+                            ${data.price_accuracy}%
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="card">
+                <h5>📊 Real Market Data</h5>
+                <div style="display: flex; flex-direction: column; gap: 12px; margin-top: 15px;">
+                    <div style="text-align: center;">
+                        <div style="font-size: 2rem; font-weight: bold; color: var(--primary); margin: 10px 0;">
+                            $${formatPriceFull(data.real_market_data.current_price)}
+                        </div>
+                        <div style="color: var(--secondary); font-size: 0.9rem;">Current Price (real market)</div>
+                    </div>
+                    
+                    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 10px;">
+                        <div>
+                            <strong>24h Change:</strong>
+                            <div style="color: ${data.real_market_data.price_change >= 0 ? 'var(--success)' : 'var(--danger)'};">
+                                ${data.real_market_data.price_change >= 0 ? '↗' : '↘'} ${Math.abs(data.real_market_data.price_change).toFixed(2)}%
+                            </div>
+                        </div>
+                        <div>
+                            <strong>24h High:</strong>
+                            <div>$${formatPriceFull(data.real_market_data.high_24h)}</div>
+                        </div>
+                        <div>
+                            <strong>24h Low:</strong>
+                            <div>$${formatPriceFull(data.real_market_data.low_24h)}</div>
+                        </div>
+                        <div>
+                            <strong>Volume:</strong>
+                            <div>${data.real_market_data.volume}</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="grid grid-2" style="margin-bottom: 25px;">
+            <div class="card">
+                <h5>📊 Image Analysis</h5>
+                <div style="display: flex; flex-direction: column; gap: 12px; margin-top: 15px;">
+                    <div style="display: flex; justify-content: between;">
+                        <span><strong>Detected Patterns:</strong></span>
+                        <span>${data.image_analysis.detected_patterns.join(', ') || 'None'}</span>
+                    </div>
+                    <div style="display: flex; justify-content: between;">
+                        <span><strong>Trend Direction:</strong></span>
+                        <span>${data.image_analysis.trend_direction}</span>
+                    </div>
+                    <div style="display: flex; justify-content: between;">
+                        <span><strong>Key Levels:</strong></span>
+                        <span>${data.image_analysis.key_levels.join(', ')}</span>
+                    </div>
+                    <div style="display: flex; justify-content: between;">
+                        <span><strong>Confidence Score:</strong></span>
+                        <span>${data.image_analysis.confidence_score}%</span>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="card">
+                <h5>🤖 Strategy Analysis</h5>
+                <div style="text-align: center; margin: 20px 0;">
+                    <div style="font-size: 3rem; font-weight: bold; color: var(--primary);">
+                        ${data.strategy_analysis.overall_confidence.toFixed(1)}%
+                    </div>
+                    <div style="color: var(--secondary); margin-bottom: 20px;">Overall Confidence</div>
+                    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 15px;">
+                        <div>
+                            <div style="font-size: 1.5rem; font-weight: bold; color: var(--primary);">${Object.keys(data.strategy_analysis.strategy_results).length}</div>
+                            <div style="color: var(--secondary); font-size: 0.9rem;">Strategies Applied</div>
+                        </div>
+                        <div>
+                            <div style="font-size: 1.5rem; font-weight: bold; color: var(--primary);">${data.strategy_analysis.final_signals.length}</div>
+                            <div style="color: var(--secondary); font-size: 0.9rem;">Signals Generated</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    `;
+    
+    // Strategy Results
+    if (Object.keys(data.strategy_analysis.strategy_results).length > 0) {
+        html += `<h5 style="margin: 25px 0 15px 0; font-size: 1.2rem;">Top Strategy Signals</h5>`;
+        
+        const topStrategies = Object.entries(data.strategy_analysis.strategy_results)
+            .sort((a, b) => b[1].confidence - a[1].confidence)
+            .slice(0, 5);
+        
+        for (const [strategyName, result] of topStrategies) {
+            const directionClass = result.direction === 'BULLISH' ? 'buy' : result.direction === 'BEARISH' ? 'sell' : '';
+            html += `
+                <div class="signal ${directionClass}" style="margin: 12px 0;">
+                    <div style="display: flex; justify-content: space-between; align-items: center;">
+                        <strong style="font-size: 1rem;">${strategyName.replace(/_/g, ' ').toUpperCase()}</strong>
+                        <span class="status-badge ${result.confidence >= 80 ? 'status-online' : 'status-offline'}">
+                            ${result.confidence}% - ${result.direction}
+                        </span>
+                    </div>
+                    <div style="margin-top: 8px; font-size: 0.9rem; color: var(--secondary);">
+                        ${result.details}
+                    </div>
+                </div>
+            `;
+        }
+    }
+    
+    // Trading Signals
+    if (data.strategy_analysis.final_signals && data.strategy_analysis.final_signals.length > 0) {
+        html += `<h5 style="margin: 30px 0 20px 0; font-size: 1.2rem;">🎯 Generated Trading Signals</h5>`;
+        
+        data.strategy_analysis.final_signals.forEach(signal => {
+            const directionClass = signal.action === 'BUY' ? 'buy' : 'sell';
+            html += `
+                <div class="signal ${directionClass}" style="margin: 15px 0;">
+                    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px;">
+                        <strong style="font-size: 1.1rem;">Signal ${signal.signal_id} - ${signal.action}</strong>
+                        <span class="status-badge ${signal.confidence >= 80 ? 'status-online' : 'status-offline'}">
+                            ${signal.confidence}% Confidence
+                        </span>
+                    </div>
+                    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 12px; font-size: 0.95rem;">
+                        <div><strong>Entry:</strong> $${formatPriceFull(signal.entry)}</div>
+                        <div><strong>Stop Loss:</strong> $${formatPriceFull(signal.stop_loss)}</div>
+                        <div><strong>TP1:</strong> $${formatPriceFull(signal.take_profit[0])}</div>
+                        <div><strong>TP2:</strong> $${formatPriceFull(signal.take_profit[1])}</div>
+                        <div><strong>TP3:</strong> $${formatPriceFull(signal.take_profit[2])}</div>
+                        <div><strong>Risk/Reward:</strong> ${signal.risk_reward}</div>
+                        <div><strong>Timeframe:</strong> ${signal.timeframe}</div>
+                    </div>
+                </div>
+            `;
+        });
+    }
+    
+    resultDiv.innerHTML = html;
+}
+
+// Handle image paste
+document.addEventListener('paste', function(e) {
+    const items = e.clipboardData.items;
+    for (let i = 0; i < items.length; i++) {
+        if (items[i].type.indexOf('image') !== -1) {
+            const blob = items[i].getAsFile();
+            const reader = new FileReader();
+            reader.onload = function(event) {
+                document.getElementById('image_data').value = event.target.result;
+            };
+            reader.readAsDataURL(blob);
+            break;
+        }
+    }
+});
+</script>
+''')
+
+SYMBOL_HTML = BASE_TEMPLATE.replace('{% block content %}{% endblock %}', '''
+<div class="header fade-in">
+    <h1>🔍 {{ symbol_name }} Analysis</h1>
+    <p>Detailed technical analysis for {{ symbol_name }}</p>
+</div>
+
+<div class="card fade-in">
+    <h3>Analysis Controls</h3>
+    <div style="display: flex; gap: 15px; flex-wrap: wrap;">
+        {% for timeframe, description in timeframes.items() %}
+        <button onclick="analyzeSymbol('{{ timeframe }}')" class="btn btn-primary">
+            {{ description }}
+        </button>
+        {% endfor %}
+    </div>
+</div>
+
+<div id="symbol-analysis-result">
+    <div style="text-align: center; color: var(--secondary); padding: 50px;">
+        Select a timeframe to analyze {{ symbol_name }}
+    </div>
+</div>
+
+<script>
+async function analyzeSymbol(timeframe) {
+    const resultDiv = document.getElementById('symbol-analysis-result');
+    resultDiv.innerHTML = '<div style="text-align: center; padding: 40px;"><div class="loading"></div><div style="margin-top: 15px;">Analyzing {{ symbol_name }}...</div></div>';
+    
+    try {
+        const response = await fetch('/advanced_analyze', {
+            method: 'POST',
+            headers: {'Content-Type': 'application/json'},
+            body: JSON.stringify({
+                symbol: '{{ symbol_name }}',
+                exchange: '{{ exchange }}',
+                timeframe: timeframe
+            })
+        });
+        
+        const data = await response.json();
+        
+        if (data.success) {
+            displaySymbolAnalysis(data);
+        } else {
+            resultDiv.innerHTML = `<div style="color: var(--danger); text-align: center; padding: 30px;">Error: ${data.error}</div>`;
+        }
+    } catch (error) {
+        resultDiv.innerHTML = `<div style="color: var(--danger); text-align: center; padding: 30px;">Connection error</div>`;
+    }
+}
+
+function displaySymbolAnalysis(data) {
+    const resultDiv = document.getElementById('symbol-analysis-result');
+    
+    let html = `
+        <div class="card">
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 25px; padding-bottom: 20px; border-bottom: 2px solid rgba(0,0,0,0.1);">
+                <h3 style="font-size: 1.4rem;">${data.symbol} - ${data.timeframe_name}</h3>
+                <div class="status-badge ${data.strategy_analysis.overall_confidence >= 80 ? 'status-online' : 'status-offline'}">
+                    ${data.strategy_analysis.overall_confidence.toFixed(1)}% Confidence
+                </div>
+            </div>
+            
+            <div class="grid grid-2">
+                <div>
+                    <h4>Current Price</h4>
+                    <div style="font-size: 2rem; font-weight: bold; color: var(--primary); margin: 15px 0;">
+                        $${formatPriceFull(data.current_price.price)}
+                    </div>
+                    <div style="color: ${data.current_price.change >= 0 ? 'var(--success)' : 'var(--danger)'}; font-size: 1.2rem; margin-top: 10px;">
+                        ${data.current_price.change >= 0 ? '↗' : '↘'} ${Math.abs(data.current_price.change).toFixed(2)}%
+                    </div>
+                </div>
+                <div>
+                    <h4>24h Stats</h4>
+                    <div style="display: flex; flex-direction: column; gap: 12px; margin-top: 15px;">
+                        <div style="display: flex; justify-content: between;">
+                            <span>High:</span>
+                            <strong>$${formatPriceFull(data.current_price.high_24h)}</strong>
+                        </div>
+                        <div style="display: flex; justify-content: between;">
+                            <span>Low:</span>
+                            <strong>$${formatPriceFull(data.current_price.low_24h)}</strong>
+                        </div>
+                        <div style="display: flex; justify-content: between;">
+                            <span>Volume:</span>
+                            <strong>${data.current_price.volume}</strong>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    `;
+    
+    // Add trading signals
+    if (data.strategy_analysis.final_signals && data.strategy_analysis.final_signals.length > 0) {
+        html += `<div class="card"><h4 style="margin-bottom: 20px;">🎯 Trading Signals</h4>`;
+        
+        data.strategy_analysis.final_signals.forEach(signal => {
+            const directionClass = signal.action === 'BUY' ? 'buy' : 'sell';
+            html += `
+                <div class="signal ${directionClass}" style="margin: 15px 0;">
+                    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px;">
+                        <strong style="font-size: 1.1rem;">${signal.action} Signal</strong>
+                        <span class="status-badge ${signal.confidence >= 80 ? 'status-online' : 'status-offline'}">
+                            ${signal.confidence}% Confidence
+                        </span>
+                    </div>
+                    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 12px; font-size: 0.95rem;">
+                        <div><strong>Entry:</strong> $${formatPriceFull(signal.entry)}</div>
+                        <div><strong>Stop:</strong> $${formatPriceFull(signal.stop_loss)}</div>
+                        <div><strong>TP1:</strong> $${formatPriceFull(signal.take_profit[0])}</div>
+                        <div><strong>TP2:</strong> $${formatPriceFull(signal.take_profit[1])}</div>
+                        <div><strong>TP3:</strong> $${formatPriceFull(signal.take_profit[2])}</div>
+                        <div><strong>R/R:</strong> ${signal.risk_reward}</div>
+                    </div>
+                </div>
+            `;
+        });
+        
+        html += `</div>`;
+    }
+    
+    resultDiv.innerHTML = html;
+}
+</script>
+''')
+
+# Real Prices Page - Shows ALL real prices WITH FULL PRECISION
+REAL_PRICES_HTML = BASE_TEMPLATE.replace('{% block content %}{% endblock %}', '''
+<div class="header fade-in">
+    <h1>🚀 All Real Market Prices</h1>
+    <p>Live real-time prices for ALL available trading symbols from Binance</p>
+</div>
+
+<div class="card fade-in">
+    <h3>📊 Market Overview</h3>
+    <div style="display: flex; gap: 15px; flex-wrap: wrap; margin-bottom: 25px;">
+        <button onclick="loadAllRealPrices()" class="btn btn-primary">🔄 Refresh All Prices</button>
+        <select id="categoryFilter" onchange="filterByCategory()" style="padding: 12px 16px; border: 2px solid rgba(37, 99, 235, 0.1); border-radius: 12px; background: white;">
+            <option value="all">All Categories</option>
+            <option value="spot_usdt">USDT Pairs</option>
+            <option value="spot_btc">BTC Pairs</option>
+            <option value="spot_eur">EUR Pairs</option>
+            <option value="defi">DeFi Tokens</option>
+            <option value="meme_tokens">Meme Tokens</option>
+            <option value="layer_1">Layer 1</option>
+            <option value="layer_2">Layer 2</option>
+        </select>
+        <button onclick="loadTopMovers()" class="btn btn-success">📈 Top Gainers</button>
+        <button onclick="loadTopLosers()" class="btn btn-danger">📉 Top Losers</button>
+    </div>
+    
+    <div id="market-stats" style="margin-bottom: 25px;">
+        <div class="loading"></div> Loading market statistics...
+    </div>
+    
+    <div id="real-prices-result">
+        <div class="loading"></div> Loading real market prices...
+    </div>
+    
+    <div id="pagination" style="margin-top: 25px; text-align: center;"></div>
+</div>
+
+<script>
+    let currentPage = 1;
+    const perPage = 50;
+    let currentCategory = 'all';
+    
+    // Load data on page load
+    loadAllRealPrices();
+    loadMarketStats();
+    
+    async function loadAllRealPrices(page = 1) {
+        currentPage = page;
+        const resultDiv = document.getElementById('real-prices-result');
+        resultDiv.innerHTML = '<div style="text-align: center; padding: 40px;"><div class="loading"></div><div style="margin-top: 15px;">Loading real market prices...</div></div>';
+        
+        try {
+            const response = await fetch(`/api/real_prices?page=${page}&per_page=${perPage}&category=${currentCategory}`);
+            const data = await response.json();
+            
+            if (data.success) {
+                displayRealPrices(data.prices, data.pagination);
+            } else {
+                resultDiv.innerHTML = `<div style="color: var(--danger); text-align: center; padding: 30px;">Error loading prices: ${data.error}</div>`;
+            }
+        } catch (error) {
+            resultDiv.innerHTML = `<div style="color: var(--danger); text-align: center; padding: 30px;">Connection error: ${error.message}</div>`;
+        }
+    }
+    
+    async function loadMarketStats() {
+        const statsDiv = document.getElementById('market-stats');
+        try {
+            const [pricesResponse, moversResponse] = await Promise.all([
+                fetch('/api/real_prices?page=1&per_page=10'),
+                fetch('/api/top_movers')
+            ]);
+            
+            const pricesData = await pricesResponse.json();
+            const moversData = await moversResponse.json();
+            
+            if (pricesData.success && moversData.success) {
+                const totalSymbols = pricesData.pagination.total;
+                const topGainers = Object.keys(moversData.top_gainers || {}).length;
+                const topLosers = Object.keys(moversData.top_losers || {}).length;
+                
+                statsDiv.innerHTML = `
+                    <div class="grid grid-4">
+                        <div class="card">
+                            <h4>📈 Total Symbols</h4>
+                            <div style="font-size: 2rem; font-weight: bold; color: var(--primary); margin: 15px 0;">${totalSymbols}</div>
+                            <div style="font-size: 0.9rem; color: var(--secondary);">Active trading pairs</div>
+                        </div>
+                        <div class="card">
+                            <h4>🚀 Top Gainers</h4>
+                            <div style="font-size: 2rem; font-weight: bold; color: var(--success); margin: 15px 0;">${topGainers}</div>
+                            <div style="font-size: 0.9rem; color: var(--secondary);">24h performance</div>
+                        </div>
+                        <div class="card">
+                            <h4>📉 Top Losers</h4>
+                            <div style="font-size: 2rem; font-weight: bold; color: var(--danger); margin: 15px 0;">${topLosers}</div>
+                            <div style="font-size: 0.9rem; color: var(--secondary);">24h performance</div>
+                        </div>
+                        <div class="card">
+                            <h4>🕒 Last Update</h4>
+                            <div style="font-size: 2rem; font-weight: bold; color: var(--warning); margin: 15px 0;">Now</div>
+                            <div style="font-size: 0.9rem; color: var(--secondary);">Real-time data</div>
+                        </div>
+                    </div>
+                `;
+            }
+        } catch (error) {
+            statsDiv.innerHTML = '<div style="color: var(--danger); text-align: center; padding: 20px;">Error loading market stats</div>';
+        }
+    }
+    
+    function displayRealPrices(prices, pagination) {
+        const resultDiv = document.getElementById('real-prices-result');
+        
+        if (Object.keys(prices).length === 0) {
+            resultDiv.innerHTML = '<div style="text-align: center; padding: 50px; color: var(--secondary);">No prices available</div>';
+            return;
+        }
+        
+        let html = `
+            <table class="price-table">
+                <thead>
+                    <tr>
+                        <th>Symbol</th>
+                        <th>Price</th>
+                        <th>24h Change</th>
+                        <th>24h High</th>
+                        <th>24h Low</th>
+                        <th>Volume</th>
+                    </tr>
+                </thead>
+                <tbody>
+        `;
+        
+        for (const [symbol, data] of Object.entries(prices)) {
+            const change = data.change || 0;
+            const changeClass = change >= 0 ? 'positive-change' : 'negative-change';
+            const changeIcon = change >= 0 ? '↗' : '↘';
+            const volume = data.volume && data.volume !== 'N/A' ? formatNumber(parseFloat(data.volume)) : 'N/A';
+            
+            html += `
+                <tr>
+                    <td><strong>${symbol}</strong> ${symbol === 'EURUSDT' ? '💶' : ''}</td>
+                    <td style="font-weight: bold;">$${formatPriceFull(data.price)}</td>
+                    <td class="${changeClass}">${changeIcon} ${Math.abs(change).toFixed(2)}%</td>
+                    <td>$${formatPriceFull(data.high_24h)}</td>
+                    <td>$${formatPriceFull(data.low_24h)}</td>
+                    <td>${volume}</td>
+                </tr>
+            `;
+        }
+        
+        html += '</tbody></table>';
+        resultDiv.innerHTML = html;
+        
+        // Add pagination
+        displayPagination(pagination);
+    }
+    
+    function displayPagination(pagination) {
+        const paginationDiv = document.getElementById('pagination');
+        const totalPages = pagination.pages;
+        
+        if (totalPages <= 1) {
+            paginationDiv.innerHTML = '';
+            return;
+        }
+        
+        let html = '<div style="display: flex; gap: 12px; justify-content: center; align-items: center;">';
+        
+        // Previous button
+        if (currentPage > 1) {
+            html += `<button onclick="loadAllRealPrices(${currentPage - 1})" class="btn btn-primary">← Previous</button>`;
+        }
+        
+        // Page numbers
+        html += `<span style="color: var(--secondary); font-weight: 600;">Page ${currentPage} of ${totalPages}</span>`;
+        
+        // Next button
+        if (currentPage < totalPages) {
+            html += `<button onclick="loadAllRealPrices(${currentPage + 1})" class="btn btn-primary">Next →</button>`;
+        }
+        
+        html += '</div>';
+        paginationDiv.innerHTML = html;
+    }
+    
+    function filterByCategory() {
+        const categorySelect = document.getElementById('categoryFilter');
+        currentCategory = categorySelect.value;
+        loadAllRealPrices(1);
+    }
+    
+    async function loadTopMovers() {
+        try {
+            const response = await fetch('/api/top_movers');
+            const data = await response.json();
+            
+            if (data.success) {
+                displayRealPrices(data.top_gainers, {pages: 1});
+                document.getElementById('pagination').innerHTML = '<div style="text-align: center; color: var(--success); font-weight: bold; font-size: 1.1rem;">📈 Top 20 Gainers</div>';
+            }
+        } catch (error) {
+            console.error('Error loading top movers:', error);
+        }
+    }
+    
+    async function loadTopLosers() {
+        try {
+            const response = await fetch('/api/top_movers');
+            const data = await response.json();
+            
+            if (data.success) {
+                displayRealPrices(data.top_losers, {pages: 1});
+                document.getElementById('pagination').innerHTML = '<div style="text-align: center; color: var(--danger); font-weight: bold; font-size: 1.1rem;">📉 Top 20 Losers</div>';
+            }
+        } catch (error) {
+            console.error('Error loading top losers:', error);
+        }
+    }
+    
+    // Auto-refresh every 30 seconds
+    setInterval(() => {
+        loadAllRealPrices(currentPage);
+        loadMarketStats();
+    }, 30000);
+</script>

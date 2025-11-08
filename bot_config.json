@@ -1,0 +1,75 @@
+{
+  "app": {
+    "name": "Advanced Trading Analysis Bot",
+    "version": "1.0.0",
+    "debug": false,
+    "host": "0.0.0.0",
+    "port": 5000
+  },
+  "binance": {
+    "api_key": "${BINANCE_API_KEY}",
+    "secret_key": "${BINANCE_SECRET_KEY}",
+    "testnet": false,
+    "rate_limit": 1200
+  },
+  "trading": {
+    "default_symbols": ["EURUSDT", "BTCUSDT", "ETHUSDT", "BNBUSDT", "ADAUSDT", "SOLUSDT"],
+    "priority_symbols": ["EURUSDT"],
+    "timeframes": ["15m", "30m", "1h", "4h"],
+    "default_timeframe": "1h",
+    "max_open_positions": 5,
+    "default_risk_per_trade": 0.02,
+    "max_daily_loss": 0.05
+  },
+  "analysis": {
+    "min_confidence": 75,
+    "high_confidence_threshold": 80,
+    "max_strategies_per_analysis": 20,
+    "enable_chart_analysis": true,
+    "price_detection_confidence_threshold": 70,
+    "default_candle_count": 100
+  },
+  "strategies": {
+    "enabled_categories": [
+      "technical",
+      "candlestick",
+      "liquidity",
+      "volume",
+      "hybrid"
+    ],
+    "weights": {
+      "trend_following": 0.95,
+      "breakout": 0.92,
+      "support_resistance": 0.88,
+      "liquidity_sweep_mitigation": 0.96,
+      "smc_market_structure": 0.98
+    }
+  },
+  "risk_management": {
+    "stop_loss_pct": 0.01,
+    "take_profit_ratios": [1.5, 2.0, 2.5],
+    "position_sizing": "fixed_fractional",
+    "max_portfolio_risk": 0.1,
+    "trailing_stop_enabled": true,
+    "trailing_stop_pct": 0.005
+  },
+  "web_interface": {
+    "refresh_interval": 5000,
+    "max_display_symbols": 50,
+    "enable_real_time_updates": true,
+    "chart_analysis_timeout": 30
+  },
+  "logging": {
+    "level": "INFO",
+    "format": "%(asctime)s [%(levelname)s] %(message)s",
+    "file": "trading_bot.log",
+    "max_file_size": "10MB",
+    "backup_count": 5
+  },
+  "performance": {
+    "websocket_reconnect_delay": 5,
+    "api_timeout": 10,
+    "cache_ttl": 60,
+    "max_workers": 4
+  }
+}

@@ -1,0 +1,28 @@
+services:
+  - type: web
+    name: advanced-trading-bot
+    env: python
+    plan: free
+    buildCommand: pip install -r requirements.txt
+    startCommand: gunicorn app:app --bind 0.0.0.0:$PORT --workers 2 --timeout 120
+    envVars:
+      - key: BINANCE_API_KEY
+        value: your_binance_api_key_here
+      - key: BINANCE_SECRET_KEY
+        value: your_binance_secret_key_here
+      - key: FLASK_ENV
+        value: production
+      - key: PYTHON_VERSION
+        value: 3.9.18
+
+  - type: worker
+    name: trading-bot-worker
+    env: python
+    plan: free
+    buildCommand: pip install -r requirements.txt
+    startCommand: python -c "from app import start_streamer; start_streamer()"
+    envVars:
+      - key: BINANCE_API_KEY
+        value: your_binance_api_key_here
+      - key: BINANCE_SECRET_KEY
+        value: your_binance_secret_key_here

@@ -1,0 +1,44 @@
+[build-system]
+requires = ["setuptools>=61.0", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "advanced-trading-bot"
+version = "1.0.0"
+description = "Advanced Trading Bot with Comprehensive Strategy Analysis and Real-time Market Data"
+authors = [
+    {name = "Trading Bot Developer", email = "dev@example.com"}
+]
+readme = "README.md"
+requires-python = ">=3.8"
+dependencies = [
+    "flask>=2.3.3",
+    "requests>=2.31.0",
+    "websocket-client>=1.6.3",
+    "python-binance>=1.0.19",
+    "numpy>=1.24.3",
+    "pandas>=2.0.3",
+    "aiohttp>=3.8.5",
+    "Pillow>=10.0.1",
+    "opencv-python>=4.8.1.78",
+    "pytesseract>=0.3.10",
+    "python-dotenv>=1.0.0",
+    "gunicorn>=21.2.0"
+]
+
+[project.optional-dependencies]
+dev = [
+    "pytest>=7.4.0",
+    "black>=23.3.0",
+    "flake8>=6.0.0"
+]
+
+[project.urls]
+Homepage = "https://github.com/yourusername/advanced-trading-bot"
+Documentation = "https://github.com/yourusername/advanced-trading-bot#readme"
+Repository = "https://github.com/yourusername/advanced-trading-bot"
+Issues = "https://github.com/yourusername/advanced-trading-bot/issues"
+
+[tool.setuptools.packages.find]
+where = ["."]
+include = ["*"]
